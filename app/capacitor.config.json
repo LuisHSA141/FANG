@@ -1,0 +1,14 @@
+{
+  "appId": "br.com.projeto141.fang",
+  "appName": "FANG",
+  "webDir": "www",
+  "backgroundColor": "#0b0c0d",
+  "android": {
+    "backgroundColor": "#0b0c0d",
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "ios": {
+    "backgroundColor": "#0b0c0d",
+    "contentInset": "always"
+  }
+}

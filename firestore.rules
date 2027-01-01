@@ -1,0 +1,68 @@
+rules_version = '2';
+// FANG // regras do Firestore (Firebase > Firestore Database > Rules: apague tudo, cole este arquivo e publique)
+// Mestre = conta marcada em /mestres/{uid} (criada à mão no console; ninguém consegue se promover pelo app).
+// Jogadores: leem só as conversas de que participam e as casas do mapa sem marcador secreto.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function logado() { return request.auth != null; }
+    function mestre() { return logado() && exists(/databases/$(db)/documents/mestres/$(request.auth.uid)); }
+    // membros: lista de uids; ["*"] = canal de todos
+    function membroDe(c) { return "*" in c.membros || request.auth.uid in c.membros; }
+    function conv(c) { return get(/databases/$(db)/documents/convs/$(c)).data; }
+
+    match /mestres/{uid} { allow read: if logado() && request.auth.uid == uid; allow write: if false; }
+
+    match /users/{uid} {
+      // a tela de entrada mostra as fichas antes do login
+      allow read: if true;
+      allow create: if logado() && request.auth.uid == uid && (request.resource.data.papel == "jogador" || mestre());
+      // cada um edita o próprio perfil, sem trocar o papel nem o login
+      allow update: if mestre() || (logado() && request.auth.uid == uid
+        && request.resource.data.papel == resource.data.papel && request.resource.data.login == resource.data.login);
+      allow delete: if mestre();
+    }
+
+    match /npcs/{id}    { allow read: if logado(); allow write: if mestre(); }
+    match /polos/{id}   { allow read: if logado(); allow write: if mestre(); }
+    match /mapa/{id}    { allow read: if logado(); allow write: if mestre(); }
+    match /regioes/{id} { allow read: if logado(); allow write: if mestre(); }
+    // instabilidade: só o mestre liga e desliga a pane
+    match /estado/{id}  { allow read: if logado(); allow write: if mestre(); }
+    // marcador secreto (sec == true) não chega ao aparelho do jogador
+    match /hex/{id}     { allow read: if mestre() || (logado() && resource.data.sec == false); allow write: if mestre(); }
+
+    match /convs/{c} {
+      allow read: if mestre() || (logado() && membroDe(resource.data));
+      allow create: if mestre() || (logado() && request.resource.data.tipo in ["dm", "equipe"]
+        && request.auth.uid in request.resource.data.membros && !("*" in request.resource.data.membros));
+      allow update: if mestre() || (logado() && membroDe(resource.data)
+        && request.resource.data.tipo == resource.data.tipo && !("*" in request.resource.data.membros && !("*" in resource.data.membros)));
+      allow delete: if mestre() || (logado() && resource.data.get("criador", "") == request.auth.uid);
+
+      match /msgs/{m} {
+        allow read: if mestre() || (logado() && membroDe(conv(c)));
+        // ninguém manda mensagem em nome de outro; só o mestre fala como NPC ou manda transmissão
+        allow create: if logado() && request.resource.data.de == request.auth.uid && request.resource.data.conv == c
+          && (mestre() || (membroDe(conv(c)) && request.resource.data.get("npc", null) == null && request.resource.data.get("transm", false) == false));
+        allow delete: if mestre() || (logado() && conv(c).get("criador", "") == request.auth.uid);
+      }
+    }
+
+    // figurinhas: cada operador só vê e mexe na própria coleção (a imagem vai junto na mensagem)
+    match /figurinhas/{id} {
+      allow read, update, delete: if logado() && resource.data.dono == request.auth.uid;
+      allow create: if logado() && request.resource.data.dono == request.auth.uid && request.resource.data.img.size() < 300000;
+    }
+
+    // marcação de lidas (usada também no "visto"): cada um escreve só a própria
+    match /lidos/{uid} { allow read: if logado(); allow write: if logado() && request.auth.uid == uid; }
+
+    match /membros/{id} {
+      allow read: if logado();
+      // jogador só cria recruta em triagem, em nome dele; o mestre aprova
+      allow create: if mestre() || (logado() && request.resource.data.status == "triagem" && request.resource.data.por == request.auth.uid);
+      allow update: if mestre() || (logado() && resource.data.status == "triagem" && resource.data.por == request.auth.uid && request.resource.data.status == "triagem");
+      allow delete: if mestre() || (logado() && resource.data.status == "triagem" && resource.data.por == request.auth.uid);
+    }
+  }
+}

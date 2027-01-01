@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FANG</title>
+<meta name="claude:search" content="FANG, o aparelho tático dos operadores do RPG Projeto 1.4.1: um PDA de campo monocromático, com cara de HUD de aviônica e dossiê militar, com chat entre jogadores e mestre, log do grupo com Polos e notas no estilo da Mother Base de Metal Gear, e mapa do mundo em grade hexagonal que o mestre revela. Parecido com o iDroid e com um PDA militar.">
+<meta name="theme-color" content="#0b0c0d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="css/fang.css">
+</head>
+<body class="fora">
+<div id="app"></div>
+<div id="folha" class="folha" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="js/vendor/firebase-app-compat.js"></script>
+<script src="js/vendor/firebase-auth-compat.js"></script>
+<script src="js/vendor/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/util.js"></script>
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script src="js/config.js"></script>
+<script src="js/figurinhas.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/log.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/instab.js"></script>
+<script>APP.boot();</script>
+</body>
+</html>
